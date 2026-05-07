@@ -1,0 +1,192 @@
+-- [[ BYSTIT OPTIMIZ V35 - REAL FPS BOOST (NO GRAY WORLD) ]] --
+local ScreenGui = Instance.new("ScreenGui")
+local Main = Instance.new("Frame")
+local TabContainer = Instance.new("Frame")
+local ContentContainer = Instance.new("Frame")
+local ExpandBtn = Instance.new("TextButton")
+
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+
+if CoreGui:FindFirstChild("BystitV35") then CoreGui.BystitV35:Destroy() end
+
+ScreenGui.Parent = CoreGui
+ScreenGui.Name = "BystitV35"
+ScreenGui.ResetOnSpawn = false
+
+local Colors = {
+    Bg = Color3.fromRGB(15, 15, 15),
+    Accent = Color3.fromRGB(180, 0, 255),
+    Text = Color3.fromRGB(255, 255, 255),
+    BtnBg = Color3.fromRGB(30, 30, 30)
+}
+
+local Settings = { Aim = false, ESP = false, FOV = 150, Speed = 16, Jump = 50 }
+local OriginalMainSize = UDim2.new(0, 350, 0, 300)
+local OriginalMainPos = UDim2.new(0.5, -175, 0.5, -150)
+
+-- [ TOP BAR ] --
+ExpandBtn.Name = "ExpandBtn"
+ExpandBtn.Parent = ScreenGui
+ExpandBtn.BackgroundColor3 = Colors.Bg
+ExpandBtn.BackgroundTransparency = 0.4
+ExpandBtn.Position = UDim2.new(0.5, -90, 0, 15)
+ExpandBtn.Size = UDim2.new(0, 180, 0, 32)
+ExpandBtn.Visible = false
+ExpandBtn.Font = "GothamSemibold"
+ExpandBtn.TextColor3 = Colors.Accent
+ExpandBtn.TextSize = 12
+Instance.new("UICorner", ExpandBtn).CornerRadius = UDim.new(0, 10)
+Instance.new("UIStroke", ExpandBtn).Color = Colors.Accent
+
+-- [ MAIN UI ] --
+Main.Parent = ScreenGui
+Main.BackgroundColor3 = Colors.Bg
+Main.BackgroundTransparency = 0.2
+Main.Position = OriginalMainPos
+Main.Size = OriginalMainSize
+Main.Active, Main.Draggable = true, true
+Main.ClipsDescendants = true
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 15)
+Instance.new("UIStroke", Main).Color = Colors.Accent
+
+-- [ HEADER С АВАТАРКОЙ ] --
+local Header = Instance.new("Frame", Main)
+Header.Size = UDim2.new(1, 0, 0, 60); Header.BackgroundTransparency = 1
+local AvatarImg = Instance.new("ImageLabel", Header)
+AvatarImg.Size = UDim2.new(0, 45, 0, 45); AvatarImg.Position = UDim2.new(0, 15, 0, 8)
+pcall(function() AvatarImg.Image = Players:GetUserThumbnailAsync(Players.LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end)
+Instance.new("UICorner", AvatarImg).CornerRadius = UDim.new(1, 0)
+local Title = Instance.new("TextLabel", Header)
+Title.Text = "BYSTIT OPTIMIZ"; Title.Font = "GothamBold"; Title.TextSize = 16; Title.TextColor3 = Colors.Accent; Title.Position = UDim2.new(0, 70, 0, 20); Title.BackgroundTransparency = 1; Title.TextXAlignment = "Left"
+
+-- [ УПРАВЛЕНИЕ ] --
+local CloseBtn = Instance.new("TextButton", Main)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30); CloseBtn.Position = UDim2.new(1, -35, 0, 5); CloseBtn.Text = "×"; CloseBtn.TextColor3 = Color3.new(1,0,0); CloseBtn.Font = "GothamBold"; CloseBtn.BackgroundTransparency = 1; CloseBtn.TextSize = 25
+local HideBtn = Instance.new("TextButton", Main)
+HideBtn.Size = UDim2.new(0, 30, 0, 30); HideBtn.Position = UDim2.new(1, -65, 0, 5); HideBtn.Text = "—"; HideBtn.TextColor3 = Colors.Text; HideBtn.Font = "GothamBold"; HideBtn.BackgroundTransparency = 1; HideBtn.TextSize = 25
+
+-- [ СИСТЕМА ВКЛАДОК ] --
+TabContainer.Parent = Main; TabContainer.Position = UDim2.new(0, 10, 0, 65); TabContainer.Size = UDim2.new(0, 80, 0, 225); TabContainer.BackgroundTransparency = 0.6; TabContainer.BackgroundColor3 = Color3.new(0,0,0); Instance.new("UICorner", TabContainer)
+Instance.new("UIListLayout", TabContainer).HorizontalAlignment = "Center"
+ContentContainer.Parent = Main; ContentContainer.Position = UDim2.new(0, 100, 0, 65); ContentContainer.Size = UDim2.new(0, 240, 0, 225); ContentContainer.BackgroundTransparency = 1; ContentContainer.ClipsDescendants = true
+
+local function SwitchTab(callback)
+    local old = ContentContainer:FindFirstChild("TabFrame")
+    if old then old:Destroy() end
+    local TabFrame = Instance.new("CanvasGroup", ContentContainer)
+    TabFrame.Name = "TabFrame"; TabFrame.Size = UDim2.new(1, 0, 1, 0); TabFrame.BackgroundTransparency = 1
+    Instance.new("UIListLayout", TabFrame).Padding = UDim.new(0, 8)
+    callback(TabFrame)
+end
+
+-- [ ФУНКЦИИ ОПТИМИЗАЦИИ ] --
+local function HighOptimize()
+    -- 1. Настройки рендера
+    settings().Rendering.QualityLevel = 1
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 9e9
+    
+    -- 2. Удаление тяжелых визуальных эффектов
+    for _, v in pairs(Lighting:GetChildren()) do
+        if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("DepthOfFieldEffect") then
+            v.Enabled = false
+        end
+    end
+
+    -- 3. Замена материалов на пластик (сохраняя цвет!)
+    for _, v in pairs(game:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players.LocalPlayer.Character) then
+            v.Material = Enum.Material.Plastic
+            v.Reflectance = 0
+        elseif v:IsA("Decal") or v:IsA("Texture") then
+            v.Transparency = 1
+        elseif v:IsA("ParticleEmitter") or v:IsA("Trail") then
+            v.Enabled = false
+        end
+    end
+    
+    workspace.Terrain.WaterWaveSize = 0
+    workspace.Terrain.WaterWaveSpeed = 0
+    workspace.Terrain.WaterReflectance = 0
+    workspace.Terrain.WaterTransparency = 0
+end
+
+-- [ МОРФИНГ ] --
+HideBtn.MouseButton1Click:Connect(function()
+    TweenService:Create(Main, TweenInfo.new(0.5, Enum.EasingStyle.Quart), {Size = UDim2.new(0, 180, 0, 32), Position = UDim2.new(0.5, -90, 0, 15), BackgroundTransparency = 0.4}):Play()
+    task.wait(0.45); Main.Visible = false; ExpandBtn.Visible = true
+end)
+ExpandBtn.MouseButton1Click:Connect(function()
+    ExpandBtn.Visible = false; Main.Visible = true
+    TweenService:Create(Main, TweenInfo.new(0.6, Enum.EasingStyle.Back), {Size = OriginalMainSize, Position = OriginalMainPos, BackgroundTransparency = 0.2}):Play()
+end)
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+-- [ ИНИЦИАЛИЗАЦИЯ ВКЛАДОК ] --
+local function CreateBtn(p, t, c)
+    local b = Instance.new("TextButton", p); b.Size = UDim2.new(1, 0, 0, 35); b.BackgroundColor3 = Colors.BtnBg; b.Text = t; b.TextColor3 = Colors.Text; b.Font = "GothamSemibold"; b.TextSize = 10; Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() c(b) end)
+end
+
+local function AddTab(n, c)
+    local b = Instance.new("TextButton", TabContainer); b.Size = UDim2.new(1, -10, 0, 35); b.BackgroundTransparency = 1; b.Text = n; b.TextColor3 = Color3.fromRGB(150, 150, 150); b.Font = "GothamBold"; b.TextSize = 9
+    b.MouseButton1Click:Connect(function()
+        for _, v in pairs(TabContainer:GetChildren()) do if v:IsA("TextButton") then v.TextColor3 = Color3.fromRGB(150, 150, 150) end end
+        b.TextColor3 = Colors.Accent; SwitchTab(c)
+    end)
+end
+
+AddTab("COMBAT", function(p)
+    CreateBtn(p, "🎯 AIM LOCK: OFF", function(b)
+        Settings.Aim = not Settings.Aim
+        b.Text = Settings.Aim and "🎯 AIM LOCK: ON" or "🎯 AIM LOCK: OFF"
+        b.TextColor3 = Settings.Aim and Colors.Accent or Colors.Text
+    end)
+end)
+
+AddTab("MOVEMENT", function(p)
+    CreateBtn(p, "⚡ SPEED (50)", function(b)
+        Settings.Speed = (Settings.Speed == 16) and 50 or 16
+        if Players.LocalPlayer.Character then Players.LocalPlayer.Character.Humanoid.WalkSpeed = Settings.Speed end
+        b.TextColor3 = (Settings.Speed > 16) and Colors.Accent or Colors.Text
+    end)
+    CreateBtn(p, "🚀 JUMP (100)", function(b)
+        Settings.Jump = (Settings.Jump == 50) and 100 or 50
+        if Players.LocalPlayer.Character then Players.LocalPlayer.Character.Humanoid.JumpPower = Settings.Jump end
+        b.TextColor3 = (Settings.Jump > 50) and Colors.Accent or Colors.Text
+    end)
+end)
+
+AddTab("MISC", function(p)
+    CreateBtn(p, "🔥 HIGH FPS OPTIMIZE", function(b)
+        HighOptimize()
+        b.Text = "OPTIMIZED ✓"; b.TextColor3 = Colors.Accent
+    end)
+end)
+
+-- [ LOOP ] --
+RunService.RenderStepped:Connect(function()
+    local fps = math.floor(1/RunService.RenderStepped:Wait())
+    if ExpandBtn.Visible then ExpandBtn.Text = "[ " .. os.date("%H:%M") .. " | " .. fps .. " FPS ]" end
+    
+    if Settings.Aim then
+        local cam = workspace.CurrentCamera
+        local target = nil; local dist = Settings.FOV
+        for _, pl in pairs(Players:GetPlayers()) do
+            if pl ~= Players.LocalPlayer and pl.Character and pl.Character:FindFirstChild("Head") then
+                local pos, vis = cam:WorldToViewportPoint(pl.Character.Head.Position)
+                if vis then
+                    local m = (Vector2.new(pos.X, pos.Y) - Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)).Magnitude
+                    if m < dist then target = pl.Character.Head; dist = m end
+                end
+            end
+        end
+        if target then cam.CFrame = CFrame.new(cam.CFrame.Position, target.Position) end
+    end
+end)
+
+TabContainer:GetChildren()[2]:MouseButton1Click()
